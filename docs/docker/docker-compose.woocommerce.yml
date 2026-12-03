@@ -1,0 +1,28 @@
+# Локальный WordPress + WooCommerce для проверки PriceSync на настоящем магазине.
+#   docker compose -f docs/docker/docker-compose.woocommerce.yml up -d
+#   открыть http://localhost:8081, установить WordPress, затем Плагины -> Добавить -> WooCommerce
+#   WooCommerce -> Настройки -> Дополнительно -> REST API -> Добавить ключ (Чтение/Запись)
+#   Настройки -> Постоянные ссылки -> «Название записи» (иначе /wp-json не работает)
+# В PriceSync: Магазины -> Подключить -> WooCommerce, адрес http://localhost:8081, ключи ck_/cs_.
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_ROOT_PASSWORD: root
+    volumes: [wc_db:/var/lib/mysql]
+  wordpress:
+    image: wordpress:6-php8.3-apache
+    depends_on: [db]
+    ports: ["8081:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wordpress
+    volumes: [wc_html:/var/www/html]
+volumes:
+  wc_db:
+  wc_html:

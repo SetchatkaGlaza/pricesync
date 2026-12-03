@@ -1,0 +1,29 @@
+# Локальный OpenCart 4 + MySQL для проверки PriceSync.
+#   docker compose -f docs/docker/docker-compose.opencart.yml up -d
+#   открыть http://localhost:8082 и пройти установщик (БД: host mysql, user oc, pass oc, db opencart, префикс oc_)
+# В PriceSync: Магазины -> Подключить -> OpenCart,
+#   строка подключения mysql+pymysql://oc:oc@127.0.0.1:3307/opencart, префикс oc_, язык 1.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: opencart
+      MYSQL_USER: oc
+      MYSQL_PASSWORD: oc
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3307:3306"]
+    volumes: [oc_db:/var/lib/mysql]
+  opencart:
+    image: bitnami/opencart:4
+    depends_on: [mysql]
+    ports: ["8082:8080"]
+    environment:
+      OPENCART_DATABASE_HOST: mysql
+      OPENCART_DATABASE_PORT_NUMBER: 3306
+      OPENCART_DATABASE_USER: oc
+      OPENCART_DATABASE_PASSWORD: oc
+      OPENCART_DATABASE_NAME: opencart
+      OPENCART_HOST: localhost:8082
+      ALLOW_EMPTY_PASSWORD: "no"
+volumes:
+  oc_db:
